@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 jobs:
-  docker-build:
+  docker-build-and-smoke-test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -18,3 +18,18 @@ jobs:
         run: python3 -m compileall -q Hospital
       - name: Build Hospital Docker image
         run: docker build -t hospital-app ./Hospital
+      - name: Start container and check homepage
+        run: |
+          docker run -d --name hospital-ci-smoke -p 5000:5000 hospital-app
+          for attempt in {1..20}; do
+            if curl --fail --silent http://127.0.0.1:5000/ > /dev/null; then
+              docker stop hospital-ci-smoke
+              docker rm hospital-ci-smoke
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs hospital-ci-smoke
+          docker stop hospital-ci-smoke || true
+          docker rm hospital-ci-smoke || true
+          exit 1
