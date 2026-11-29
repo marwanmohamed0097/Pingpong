@@ -14,5 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+      - name: Check Python syntax
+        run: python3 -m compileall -q Hospital
       - name: Build Hospital Docker image
         run: docker build -t hospital-app ./Hospital
