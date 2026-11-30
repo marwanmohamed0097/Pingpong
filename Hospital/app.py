@@ -500,8 +500,34 @@ def cancel_appointment(appointment_id):
     return redirect(url_for("appointments"))
 
 
+
+@app.route("/patients/search", methods=["GET"])
+def search_patients():
+    query = request.args.get("q", "").strip()
+
+    if query:
+        search_value = f"%{query}%"
+        with get_connection() as connection:
+            patients = connection.execute(
+                """
+                SELECT id, name, age, gender, phone, address
+                FROM patients
+                WHERE name LIKE ? OR phone LIKE ? OR address LIKE ?
+                ORDER BY name
+                """,
+                (search_value, search_value, search_value)
+            ).fetchall()
+    else:
+        patients = []
+
+    return render_template(
+        "patient_search.html",
+        patients=patients,
+        query=query
+    )
 if __name__ == "__main__":
     app.run(debug=True)
+
 
 
 

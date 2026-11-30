@@ -42,6 +42,11 @@
             </form>
         </section>
         <section class="card table-card">
+            <form method="get" action="{{ url_for('search_patients') }}">
+                <label for="patient-search">Search patients</label>
+                <input id="patient-search" name="q" type="search" placeholder="Name, phone, or address" required>
+                <button class="button" type="submit">Search</button>
+            </form>
             <h3>Patients</h3>
             {% if patients %}
             <div class="table-wrap">
@@ -71,5 +76,6 @@
     </main>
 </body>
 </html>
+
 
 
