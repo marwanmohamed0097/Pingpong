@@ -556,8 +556,41 @@ def appointment_calendar():
         appointments=appointments,
         selected_date=selected_date
     )
+
+@app.route("/reports")
+def reports():
+    with get_connection() as connection:
+        stats = connection.execute(
+            """
+            SELECT
+                (SELECT COUNT(*) FROM patients) AS patient_count,
+                (SELECT COUNT(*) FROM doctors) AS doctor_count,
+                (SELECT COUNT(*) FROM appointments
+                 WHERE status = 'Scheduled') AS scheduled_count
+            """
+        ).fetchone()
+
+        upcoming = connection.execute(
+            """
+            SELECT patients.name AS patient_name,
+                   doctors.name AS doctor_name,
+                   doctors.specialization,
+                   appointments.appointment_date,
+                   appointments.appointment_time
+            FROM appointments
+            JOIN patients ON patients.id = appointments.patient_id
+            JOIN doctors ON doctors.id = appointments.doctor_id
+            WHERE appointments.status = 'Scheduled'
+              AND date(appointments.appointment_date) >= date('now', 'localtime')
+            ORDER BY appointments.appointment_date, appointments.appointment_time
+            LIMIT 10
+            """
+        ).fetchall()
+
+    return render_template("reports.html", stats=stats, upcoming=upcoming)
 if __name__ == "__main__":
     app.run(debug=True)
+
 
 
 
