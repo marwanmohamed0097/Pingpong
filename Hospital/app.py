@@ -588,8 +588,41 @@ def reports():
         ).fetchall()
 
     return render_template("reports.html", stats=stats, upcoming=upcoming)
+
+@app.route("/doctors/search", methods=["GET"])
+def doctor_search():
+    search_query = request.args.get("q", "").strip()
+    availability = request.args.get("availability", "").strip()
+
+    conditions = []
+    parameters = []
+
+    if search_query:
+        pattern = f"%{search_query}%"
+        conditions.append("(name LIKE ? OR specialization LIKE ? OR phone LIKE ?)")
+        parameters.extend([pattern, pattern, pattern])
+
+    if availability in ("Available", "Unavailable"):
+        conditions.append("availability = ?")
+        parameters.append(availability)
+
+    sql = "SELECT id, name, specialization, phone, availability FROM doctors"
+    if conditions:
+        sql += " WHERE " + " AND ".join(conditions)
+    sql += " ORDER BY name"
+
+    with get_connection() as connection:
+        doctors = connection.execute(sql, parameters).fetchall()
+
+    return render_template(
+        "doctor_search.html",
+        doctors=doctors,
+        search_query=search_query,
+        availability=availability
+    )
 if __name__ == "__main__":
     app.run(debug=True)
+
 
 
 
