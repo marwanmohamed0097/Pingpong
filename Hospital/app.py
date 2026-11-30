@@ -525,8 +525,40 @@ def search_patients():
         patients=patients,
         query=query
     )
+
+@app.route("/appointments/calendar", methods=["GET"])
+def appointment_calendar():
+    selected_date = request.args.get("date", "").strip()
+    appointments = []
+
+    if selected_date:
+        with get_connection() as connection:
+            appointments = connection.execute(
+                """
+                SELECT appointments.id,
+                       patients.name AS patient_name,
+                       doctors.name AS doctor_name,
+                       doctors.specialization,
+                       appointments.appointment_date,
+                       appointments.appointment_time,
+                       appointments.status
+                FROM appointments
+                JOIN patients ON patients.id = appointments.patient_id
+                JOIN doctors ON doctors.id = appointments.doctor_id
+                WHERE appointments.appointment_date = ?
+                ORDER BY appointments.appointment_time
+                """,
+                (selected_date,)
+            ).fetchall()
+
+    return render_template(
+        "appointment_calendar.html",
+        appointments=appointments,
+        selected_date=selected_date
+    )
 if __name__ == "__main__":
     app.run(debug=True)
+
 
 
 
