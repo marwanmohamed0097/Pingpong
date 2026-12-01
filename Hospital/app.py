@@ -698,8 +698,45 @@ def export_appointments():
         as_attachment=True,
         download_name="appointments.csv"
     )
+
+@app.route("/doctors/export.csv")
+def export_doctors():
+    import csv
+    import io
+    from flask import send_file
+
+    with get_connection() as connection:
+        doctors = connection.execute(
+            """
+            SELECT id, name, specialization, phone, availability
+            FROM doctors
+            ORDER BY name
+            """
+        ).fetchall()
+
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow(["ID", "Name", "Specialization", "Phone", "Availability"])
+
+    for doctor in doctors:
+        writer.writerow([
+            doctor["id"],
+            doctor["name"],
+            doctor["specialization"],
+            doctor["phone"],
+            doctor["availability"]
+        ])
+
+    file_data = io.BytesIO(output.getvalue().encode("utf-8-sig"))
+    return send_file(
+        file_data,
+        mimetype="text/csv",
+        as_attachment=True,
+        download_name="doctors.csv"
+    )
 if __name__ == "__main__":
     app.run(debug=True)
+
 
 
 
