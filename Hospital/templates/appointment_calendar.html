@@ -5,6 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Appointment Calendar</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<style>
+@media print {
+    .topbar, form, .button {
+        display: none !important;
+    }
+    body {
+        background: #ffffff;
+    }
+    .container {
+        width: 100%;
+        margin: 0;
+    }
+}
+</style>
 </head>
 <body>
     <header class="topbar">
@@ -19,6 +33,7 @@
     </header>
     <main class="container">
         <h2>Appointment Calendar</h2>
+        <button class="button" type="button" onclick="window.print()">Print schedule</button>
         <section class="card">
             <form method="get" action="{{ url_for('appointment_calendar') }}">
                 <label for="appointment-date">Select a date</label>
@@ -57,3 +72,4 @@
     </main>
 </body>
 </html>
+
