@@ -193,10 +193,34 @@ def edit_patient(patient_id):
 @app.route("/patients/<int:patient_id>/delete", methods=["POST"])
 def delete_patient(patient_id):
     with get_connection() as connection:
+        patient = connection.execute(
+            "SELECT id FROM patients WHERE id = ?",
+            (patient_id,)
+        ).fetchone()
+
+        if patient is None:
+            return redirect(url_for("patients"))
+
+        appointment = connection.execute(
+            """
+            SELECT appointment_date, appointment_time
+            FROM appointments
+            WHERE patient_id = ?
+            ORDER BY appointment_date DESC, appointment_time DESC
+            LIMIT 1
+            """,
+            (patient_id,)
+        ).fetchone()
+
+        if appointment:
+            return render_template(
+                "patient_delete_blocked.html",
+                appointment=appointment
+            ), 409
+
         connection.execute("DELETE FROM patients WHERE id = ?", (patient_id,))
+
     return redirect(url_for("patients"))
-
-
 @app.route("/doctors", methods=["GET", "POST"])
 def doctors():
     error = None
@@ -676,6 +700,7 @@ def export_appointments():
     )
 if __name__ == "__main__":
     app.run(debug=True)
+
 
 
 
