@@ -620,8 +620,63 @@ def doctor_search():
         search_query=search_query,
         availability=availability
     )
+
+@app.route("/appointments/export.csv")
+def export_appointments():
+    import csv
+    import io
+    from flask import send_file
+
+    with get_connection() as connection:
+        appointments = connection.execute(
+            """
+            SELECT appointments.id,
+                   patients.name AS patient_name,
+                   doctors.name AS doctor_name,
+                   doctors.specialization,
+                   appointments.appointment_date,
+                   appointments.appointment_time,
+                   appointments.status
+            FROM appointments
+            JOIN patients ON patients.id = appointments.patient_id
+            JOIN doctors ON doctors.id = appointments.doctor_id
+            ORDER BY appointments.appointment_date, appointments.appointment_time
+            """
+        ).fetchall()
+
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow([
+        "ID",
+        "Patient",
+        "Doctor",
+        "Specialization",
+        "Date",
+        "Time",
+        "Status"
+    ])
+
+    for appointment in appointments:
+        writer.writerow([
+            appointment["id"],
+            appointment["patient_name"],
+            appointment["doctor_name"],
+            appointment["specialization"],
+            appointment["appointment_date"],
+            appointment["appointment_time"],
+            appointment["status"]
+        ])
+
+    file_data = io.BytesIO(output.getvalue().encode("utf-8-sig"))
+    return send_file(
+        file_data,
+        mimetype="text/csv",
+        as_attachment=True,
+        download_name="appointments.csv"
+    )
 if __name__ == "__main__":
     app.run(debug=True)
+
 
 
 
