@@ -46,6 +46,20 @@
 
         <section class="card table-card">
             <h3>Nurses</h3>
+            <form method="get" action="{{ url_for(''nurses.nurse_search'') }}">
+                <label for="nurse-query">Search by name or department</label>
+                <input id="nurse-query" name="q" type="search" placeholder="Name or department">
+
+                <label for="nurse-shift">Shift</label>
+                <select id="nurse-shift" name="shift">
+                    <option value="">All shifts</option>
+                    <option>Morning</option>
+                    <option>Evening</option>
+                    <option>Night</option>
+                </select>
+
+                <button class="button" type="submit">Search nurses</button>
+            </form>
             {% if nurses %}
             <div class="table-wrap">
                 <table>
@@ -75,3 +89,4 @@
     </main>
 </body>
 </html>
+

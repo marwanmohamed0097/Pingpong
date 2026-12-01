@@ -58,3 +58,38 @@ def delete_nurse(nurse_id):
         connection.execute("DELETE FROM nurses WHERE id = ?", (nurse_id,))
 
     return redirect(url_for("nurses.nurse_list"))
+
+@nurses_bp.route("/nurses/search", methods=["GET"])
+def nurse_search():
+    search_query = request.args.get("q", "").strip()
+    selected_shift = request.args.get("shift", "").strip()
+
+    conditions = []
+    parameters = []
+
+    if search_query:
+        pattern = f"%{search_query}%"
+        conditions.append("(name LIKE ? OR department LIKE ?)")
+        parameters.extend([pattern, pattern])
+
+    if selected_shift in ("Morning", "Evening", "Night"):
+        conditions.append("shift = ?")
+        parameters.append(selected_shift)
+    else:
+        selected_shift = ""
+
+    sql = "SELECT id, name, department, shift FROM nurses"
+    if conditions:
+        sql += " WHERE " + " AND ".join(conditions)
+    sql += " ORDER BY name"
+
+    with get_connection() as connection:
+        nurses = connection.execute(sql, parameters).fetchall()
+
+    return render_template(
+        "nurse_search.html",
+        nurses=nurses,
+        search_query=search_query,
+        selected_shift=selected_shift
+    )
+
