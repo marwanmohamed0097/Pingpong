@@ -46,7 +46,7 @@
 
         <section class="card table-card">
             <h3>Nurses</h3>
-            <form method="get" action="{{ url_for(''nurses.nurse_search'') }}">
+            <form method="get" action="{{ url_for('nurses.nurse_search') }}">
                 <label for="nurse-query">Search by name or department</label>
                 <input id="nurse-query" name="q" type="search" placeholder="Name or department">
 
@@ -89,4 +89,5 @@
     </main>
 </body>
 </html>
+
 
