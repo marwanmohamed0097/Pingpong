@@ -93,3 +93,35 @@ def nurse_search():
         selected_shift=selected_shift
     )
 
+
+@nurses_bp.route("/nurses/export.csv")
+def nurse_export():
+    import csv
+    import io
+    from flask import send_file
+
+    with get_connection() as connection:
+        nurses = connection.execute(
+            "SELECT id, name, department, shift FROM nurses ORDER BY name"
+        ).fetchall()
+
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow(["ID", "Name", "Department", "Shift"])
+
+    for nurse in nurses:
+        writer.writerow([
+            nurse["id"],
+            nurse["name"],
+            nurse["department"],
+            nurse["shift"]
+        ])
+
+    file_data = io.BytesIO(output.getvalue().encode("utf-8-sig"))
+    return send_file(
+        file_data,
+        mimetype="text/csv",
+        as_attachment=True,
+        download_name="nurses.csv"
+    )
+
