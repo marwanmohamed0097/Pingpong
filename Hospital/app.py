@@ -734,8 +734,44 @@ def export_doctors():
         as_attachment=True,
         download_name="doctors.csv"
     )
+
+@app.route("/appointments/history", methods=["GET"])
+def appointment_history():
+    selected_status = request.args.get("status", "").strip()
+    if selected_status not in ("Scheduled", "Cancelled"):
+        selected_status = ""
+
+    sql = """
+        SELECT appointments.id,
+               patients.name AS patient_name,
+               doctors.name AS doctor_name,
+               doctors.specialization,
+               appointments.appointment_date,
+               appointments.appointment_time,
+               appointments.status
+        FROM appointments
+        JOIN patients ON patients.id = appointments.patient_id
+        JOIN doctors ON doctors.id = appointments.doctor_id
+    """
+    parameters = []
+
+    if selected_status:
+        sql += " WHERE appointments.status = ?"
+        parameters.append(selected_status)
+
+    sql += " ORDER BY appointments.appointment_date DESC, appointments.appointment_time DESC"
+
+    with get_connection() as connection:
+        appointments = connection.execute(sql, parameters).fetchall()
+
+    return render_template(
+        "appointment_history.html",
+        appointments=appointments,
+        selected_status=selected_status
+    )
 if __name__ == "__main__":
     app.run(debug=True)
+
 
 
 
