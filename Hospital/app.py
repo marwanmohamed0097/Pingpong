@@ -808,8 +808,43 @@ def export_patients():
         download_name="patients.csv"
     )
 
+
+@app.route("/patients/<int:patient_id>/details")
+def patient_details(patient_id):
+    with get_connection() as connection:
+        patient = connection.execute(
+            "SELECT id, name, age, gender, phone, address FROM patients WHERE id = ?",
+            (patient_id,)
+        ).fetchone()
+
+        if patient is None:
+            return render_template("404.html"), 404
+
+        appointments = connection.execute(
+            """
+            SELECT appointments.appointment_date,
+                   appointments.appointment_time,
+                   appointments.status,
+                   doctors.name AS doctor_name,
+                   doctors.specialization
+            FROM appointments
+            JOIN doctors ON doctors.id = appointments.doctor_id
+            WHERE appointments.patient_id = ?
+            ORDER BY appointments.appointment_date DESC,
+                     appointments.appointment_time DESC
+            """,
+            (patient_id,)
+        ).fetchall()
+
+    return render_template(
+        "patient_details.html",
+        patient=patient,
+        appointments=appointments
+    )
+
 if __name__ == "__main__":
     app.run(debug=True)
+
 
 
 
