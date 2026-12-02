@@ -774,8 +774,43 @@ def appointment_history():
 def health_check():
     return {"status": "ok"}
 
+
+@app.route("/patients/export.csv")
+def export_patients():
+    import csv
+    import io
+    from flask import send_file
+
+    with get_connection() as connection:
+        patients = connection.execute(
+            "SELECT id, name, age, gender, phone, address FROM patients ORDER BY name"
+        ).fetchall()
+
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow(["ID", "Name", "Age", "Gender", "Phone", "Address"])
+
+    for patient in patients:
+        writer.writerow([
+            patient["id"],
+            patient["name"],
+            patient["age"],
+            patient["gender"],
+            patient["phone"],
+            patient["address"]
+        ])
+
+    file_data = io.BytesIO(output.getvalue().encode("utf-8-sig"))
+    return send_file(
+        file_data,
+        mimetype="text/csv",
+        as_attachment=True,
+        download_name="patients.csv"
+    )
+
 if __name__ == "__main__":
     app.run(debug=True)
+
 
 
 
