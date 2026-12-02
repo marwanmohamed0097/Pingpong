@@ -904,8 +904,30 @@ def appointments_by_date():
         selected_date=date_value
     )
 
+
+@app.route("/reports/appointment-summary")
+def appointment_summary():
+    from datetime import date
+
+    today = date.today().isoformat()
+
+    with get_connection() as connection:
+        summary = connection.execute(
+            """
+            SELECT COUNT(*) AS total,
+                   COALESCE(SUM(CASE WHEN status = 'Scheduled' THEN 1 ELSE 0 END), 0) AS scheduled,
+                   COALESCE(SUM(CASE WHEN status = 'Cancelled' THEN 1 ELSE 0 END), 0) AS cancelled,
+                   COALESCE(SUM(CASE WHEN appointment_date = ? AND status != 'Cancelled' THEN 1 ELSE 0 END), 0) AS today
+            FROM appointments
+            """,
+            (today,)
+        ).fetchone()
+
+    return render_template("appointment_summary.html", summary=summary)
+
 if __name__ == "__main__":
     app.run(debug=True)
+
 
 
 
