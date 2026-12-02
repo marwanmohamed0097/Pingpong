@@ -875,8 +875,38 @@ def doctor_details(doctor_id):
         appointments=appointments
     )
 
+
+@app.route("/appointments/by-date")
+def appointments_by_date():
+    date_value = request.args.get("date", "").strip()
+
+    with get_connection() as connection:
+        appointments = connection.execute(
+            """
+            SELECT appointments.appointment_date,
+                   appointments.appointment_time,
+                   appointments.status,
+                   patients.name AS patient_name,
+                   doctors.name AS doctor_name,
+                   doctors.specialization
+            FROM appointments
+            JOIN patients ON patients.id = appointments.patient_id
+            JOIN doctors ON doctors.id = appointments.doctor_id
+            WHERE (? = '' OR appointments.appointment_date = ?)
+            ORDER BY appointments.appointment_date, appointments.appointment_time
+            """,
+            (date_value, date_value)
+        ).fetchall()
+
+    return render_template(
+        "appointments_by_date.html",
+        appointments=appointments,
+        selected_date=date_value
+    )
+
 if __name__ == "__main__":
     app.run(debug=True)
+
 
 
 
