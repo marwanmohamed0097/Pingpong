@@ -842,8 +842,42 @@ def patient_details(patient_id):
         appointments=appointments
     )
 
+
+@app.route("/doctors/<int:doctor_id>/details")
+def doctor_details(doctor_id):
+    with get_connection() as connection:
+        doctor = connection.execute(
+            "SELECT id, name, specialization, phone, availability FROM doctors WHERE id = ?",
+            (doctor_id,)
+        ).fetchone()
+
+        if doctor is None:
+            return render_template("404.html"), 404
+
+        appointments = connection.execute(
+            """
+            SELECT appointments.appointment_date,
+                   appointments.appointment_time,
+                   appointments.status,
+                   patients.name AS patient_name
+            FROM appointments
+            JOIN patients ON patients.id = appointments.patient_id
+            WHERE appointments.doctor_id = ?
+            ORDER BY appointments.appointment_date DESC,
+                     appointments.appointment_time DESC
+            """,
+            (doctor_id,)
+        ).fetchall()
+
+    return render_template(
+        "doctor_details.html",
+        doctor=doctor,
+        appointments=appointments
+    )
+
 if __name__ == "__main__":
     app.run(debug=True)
+
 
 
 
