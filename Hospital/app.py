@@ -769,8 +769,14 @@ def appointment_history():
         appointments=appointments,
         selected_status=selected_status
     )
+
+@app.route("/health")
+def health_check():
+    return {"status": "ok"}
+
 if __name__ == "__main__":
     app.run(debug=True)
+
 
 
 
