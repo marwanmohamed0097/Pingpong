@@ -933,45 +933,8 @@ def add_security_headers(response):
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     return response
 
-
-@app.errorhandler(500)
-def internal_server_error(error):
-    return render_template("500.html"), 500
-
-
-@app.route("/appointments/by-status")
-def appointments_by_status():
-    status_value = request.args.get("status", "").strip()
-    if status_value not in ("Scheduled", "Cancelled"):
-        status_value = ""
-
-    with get_connection() as connection:
-        appointments = connection.execute(
-            """
-            SELECT appointments.appointment_date,
-                   appointments.appointment_time,
-                   appointments.status,
-                   patients.name AS patient_name,
-                   doctors.name AS doctor_name
-            FROM appointments
-            JOIN patients ON patients.id = appointments.patient_id
-            JOIN doctors ON doctors.id = appointments.doctor_id
-            WHERE (? = '' OR appointments.status = ?)
-            ORDER BY appointments.appointment_date, appointments.appointment_time
-            """,
-            (status_value, status_value)
-        ).fetchall()
-
-    return render_template(
-        "appointments_by_status.html",
-        appointments=appointments,
-        selected_status=status_value
-    )
-
 if __name__ == "__main__":
     app.run(debug=True)
-
-
 
 
 
